@@ -1,0 +1,9 @@
+Flask
+Flask-Cors
+pymongo
+dnspython
+tensorflow>=2.16.1
+pillow
+numpy
+opencv-python>=4.8.0,<5.0.0
+python-dotenv

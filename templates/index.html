@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulmoScan AI — Chest X-Ray Pneumonia Screening Workstation</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <!-- Sticky Clinical Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 3v9m0 0c-2.2 0-4.2-1.4-5.5-2.8C5.2 7.8 4 8.6 3.5 10.5c-.6 2.4-.9 5.5-.2 8 .5 1.7 2 2.5 3.7 2.5 1.8 0 3.3-.9 4-2.5.4-.9.6-2 .6-3.2M12 12c2.2 0 4.2-1.4 5.5-2.8 1.3-1.4 2.5-.6 3 1.3.6 2.4.9 5.5.2 8-.5 1.7-2 2.5-3.7 2.5-1.8 0-3.3-.9-4-2.5-.4-.9-.6-2-.6-3.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">PulmoScan AI</span>
+          <span class="brand-sub">Radiograph Screening</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#screening" class="nav-link">Screening</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#about" class="nav-link">About</a>
+      </nav>
+
+      <div class="nav-right">
+        <div class="status-group">
+          <div class="status-pill" id="modelStatusPill">
+            <span class="dot dot-checking"></span>
+            <span>Checking Model...</span>
+          </div>
+          <div class="status-pill" id="dbStatusPill">
+            <span class="dot dot-checking"></span>
+            <span>Checking DB...</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="navLinks"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Home / Hero Overview Section -->
+    <section id="home" class="hero-card">
+      <div class="hero-content">
+        <span class="hero-kicker">Deep Learning Chest Radiograph Screening</span>
+        <h1>Clinical-Grade Pneumonia Screening Workflow with Private Session Isolation</h1>
+        <p class="hero-desc">
+          Upload a frontal chest X-ray or try an anonymized public-domain demonstration radiograph.
+          PulmoScan AI validates image integrity, filters out non-radiograph inputs, runs inference
+          using a pre-trained ResNet50 CNN, and generates an educational screening summary scoped strictly to your session.
+        </p>
+        <div class="hero-actions">
+          <a href="#screening" class="btn btn-primary">Start X-Ray Screening</a>
+          <a href="#how-it-works" class="btn btn-secondary">Explore Pipeline</a>
+        </div>
+      </div>
+      <div class="hero-highlights">
+        <div class="highlight-item">
+          <span class="highlight-label">Model Architecture</span>
+          <strong>ResNet50 CNN (512 × 512 RGB)</strong>
+        </div>
+        <div class="highlight-item">
+          <span class="highlight-label">Input Safeguards</span>
+          <strong>Format, Haar Face &amp; X-Ray Checks</strong>
+        </div>
+        <div class="highlight-item">
+          <span class="highlight-label">Privacy Controls</span>
+          <strong>Session-Scoped History &amp; Private Uploads</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Screening Workstation -->
+    <section id="screening" class="section-block">
+      <div class="section-heading">
+        <div>
+          <h2>Radiograph Screening Workstation</h2>
+          <p>Upload your own chest X-ray or run a one-click licensed demonstration scan.</p>
+        </div>
+        <span class="privacy-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 118 0v4" />
+          </svg>
+          Session-Isolated Storage
+        </span>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Left Column: Upload, Sample Demo Buttons & Radiograph Preview -->
+        <div class="card upload-card">
+          <div class="card-header">
+            <div>
+              <h3>Radiograph Input</h3>
+              <p class="card-desc">PNG, JPG, JPEG, BMP, WEBP · Min 128 × 128px · Max 16 MB</p>
+            </div>
+            <button type="button" class="btn btn-ghost" id="clearBtn" hidden>Reset</button>
+          </div>
+
+          <!-- Licensed Sample Demo Buttons -->
+          <div class="sample-bar">
+            <div class="sample-bar-header">
+              <span class="sample-title">Quick Demo (Licensed CC0 Anonymized X-Rays)</span>
+              <span class="sample-source">Wikimedia Commons</span>
+            </div>
+            <div class="sample-actions">
+              <button type="button" class="btn btn-sample" id="sampleNormalBtn" data-sample="normal">
+                <span class="sample-dot normal"></span>
+                <span>Try Normal Sample</span>
+              </button>
+              <button type="button" class="btn btn-sample" id="samplePneumoniaBtn" data-sample="pneumonia">
+                <span class="sample-dot pneumonia"></span>
+                <span>Try Pneumonia Sample</span>
+              </button>
+            </div>
+          </div>
+
+          <form id="uploadForm" novalidate>
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload chest X-ray image">
+              <input
+                type="file"
+                id="fileInput"
+                name="file"
+                accept=".png,.jpg,.jpeg,.bmp,.webp,image/png,image/jpeg,image/bmp,image/webp"
+                hidden
+              />
+
+              <div class="dropzone-empty" id="dropzoneEmpty">
+                <div class="upload-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+                <h4>Drop Chest X-Ray Here</h4>
+                <p>or <span class="browse-link">browse local files</span></p>
+                <div class="validation-hints">
+                  <span>Aspect ratio: 0.8 – 1.2</span>
+                  <span>512 × 512 CNN Input</span>
+                  <span>Face &amp; non-X-ray filter active</span>
+                </div>
+              </div>
+
+              <div class="preview-stage" id="previewStage" hidden>
+                <div class="xray-frame">
+                  <img id="previewImage" alt="Uploaded chest X-ray preview" />
+                  <div class="scan-overlay" id="scanOverlay" hidden>
+                    <div class="scan-line"></div>
+                    <div class="scan-badge">
+                      <span class="spinner"></span>
+                      <span id="scanStatusText">Analyzing Radiograph...</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="file-meta" id="fileMeta"></div>
+              </div>
+            </div>
+
+            <div class="alert alert-error" id="errorBanner" role="alert" aria-live="polite" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v5m0 3h.01" stroke-linecap="round" />
+              </svg>
+              <span id="errorText"></span>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="btn btn-secondary" id="changeFileBtn" hidden>Choose Another Image</button>
+              <button type="submit" class="btn btn-primary" id="analyzeBtn" disabled>
+                <span class="btn-label">Run Pneumonia Screening</span>
+                <span class="btn-spinner" id="btnSpinner" hidden></span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right Column: Result Card & Session-Scoped History -->
+        <div class="right-column">
+          <div class="card result-card">
+            <div class="card-header">
+              <div>
+                <h3>Screening Result</h3>
+                <p class="card-desc">ResNet50 binary sigmoid probability breakdown</p>
+              </div>
+              <span class="model-tag">lung_detection_1.keras</span>
+            </div>
+
+            <div class="result-placeholder" id="resultPlaceholder">
+              <div class="placeholder-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M7 14l3-3 3 3 4-5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <h4>Awaiting Radiograph</h4>
+              <p>Upload a valid chest X-ray or choose one of the demonstration radiographs above to run AI screening and export an educational report.</p>
+            </div>
+
+            <div class="result-loading" id="resultLoading" hidden>
+              <div class="pulse-ring"></div>
+              <h4>Processing Radiograph Pipeline</h4>
+              <ul class="pipeline-steps">
+                <li id="stepValidate" class="active">1. Verifying file signature &amp; image integrity</li>
+                <li id="stepScreen">2. Running Haar-cascade &amp; chest X-ray heuristics</li>
+                <li id="stepInfer">3. Resizing to 512 × 512 RGB &amp; executing ResNet50 CNN</li>
+              </ul>
+            </div>
+
+            <div class="result-content" id="resultContent" aria-live="polite" hidden>
+              <div class="diagnosis-banner" id="diagnosisBanner">
+                <div>
+                  <span class="diagnosis-kicker">Model Classification</span>
+                  <h4 id="diagnosisTitle">—</h4>
+                </div>
+                <span class="confidence-pill" id="confidencePill">—%</span>
+              </div>
+
+              <!-- Uncertainty & Clinical Interpretation Box -->
+              <div class="uncertainty-box" id="uncertaintyBox">
+                <div class="uncertainty-header">
+                  <span class="uncertainty-tag" id="uncertaintyLabel">Model Confidence</span>
+                </div>
+                <p id="uncertaintyMessage">—</p>
+              </div>
+
+              <!-- Dual Class Scores -->
+              <div class="scores-grid">
+                <div class="score-tile">
+                  <span class="score-label">Pneumonia Score</span>
+                  <strong class="score-value mono" id="pneumoniaProbText">0.00%</strong>
+                </div>
+                <div class="score-tile">
+                  <span class="score-label">No Pneumonia Score</span>
+                  <strong class="score-value mono" id="normalProbText">0.00%</strong>
+                </div>
+              </div>
+
+              <div class="meter-block">
+                <div class="meter-labels">
+                  <span>Pneumonia Probability Gauge</span>
+                  <span class="mono" id="thresholdNote">Threshold: 50.00%</span>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-threshold" title="50% Decision Threshold"></div>
+                  <div class="meter-fill" id="pneumoniaMeter"></div>
+                </div>
+                <div class="meter-scale">
+                  <span>0% (No Pneumonia)</span>
+                  <span>50% Cutoff</span>
+                  <span>100% (Pneumonia)</span>
+                </div>
+              </div>
+
+              <dl class="detail-grid">
+                <div>
+                  <dt>Raw Model Output</dt>
+                  <dd id="rawResultText">—</dd>
+                </div>
+                <div>
+                  <dt>Analyzed Radiograph</dt>
+                  <dd id="analyzedFilename" class="mono">—</dd>
+                </div>
+                <div>
+                  <dt>Screened At</dt>
+                  <dd id="screenedTimestamp">—</dd>
+                </div>
+                <div>
+                  <dt>Database Sync</dt>
+                  <dd id="dbSavedText">—</dd>
+                </div>
+              </dl>
+
+              <div class="report-actions">
+                <button type="button" class="btn btn-primary" id="downloadReportBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M12 4v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span>Download Educational Report</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="printReportBtn">Print / PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Session-Scoped Screening History -->
+          <div class="card history-card">
+            <div class="card-header">
+              <div>
+                <h3>Session Screening History</h3>
+                <p class="card-desc">Restricted to your current browser session</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="refreshHistoryBtn">Refresh</button>
+            </div>
+            <ul class="history-list" id="historyList">
+              <li class="history-empty">No screenings recorded in this session yet.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="section-block">
+      <div class="section-heading">
+        <div>
+          <h2>How It Works</h2>
+          <p>Four-stage validation, deep-learning inference, and privacy pipeline.</p>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <article class="card step-card">
+          <span class="step-num">01</span>
+          <h3>File &amp; Integrity Checks</h3>
+          <p>Validates allowed image extensions (PNG, JPG, JPEG, BMP, WEBP), 16 MB upload cap, minimum 128 × 128px dimensions, and Pillow format verification.</p>
+        </article>
+        <article class="card step-card">
+          <span class="step-num">02</span>
+          <h3>Radiograph Gatekeeping</h3>
+          <p>Applies OpenCV Haar-cascade face rejection alongside aspect-ratio (0.8–1.2), brightness, color-saturation, contrast, and noise pre-screening checks to filter common non-X-ray inputs.</p>
+        </article>
+        <article class="card step-card">
+          <span class="step-num">03</span>
+          <h3>ResNet50 Inference</h3>
+          <p>Resizes validated images to 512 × 512 RGB, normalizes pixel values to [0, 1], and computes binary sigmoid probability using <code>lung_detection_1.keras</code>.</p>
+        </article>
+        <article class="card step-card">
+          <span class="step-num">04</span>
+          <h3>Private Session &amp; Export</h3>
+          <p>Stores uploaded radiographs outside static directories, restricts image access and history queries to your signed session ID, and exports an educational report.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section-block">
+      <div class="section-heading">
+        <div>
+          <h2>About PulmoScan AI</h2>
+          <p>Architecture transparency, privacy design, and responsible AI scope.</p>
+        </div>
+      </div>
+
+      <div class="about-grid">
+        <div class="card about-card">
+          <h3>Technical Architecture</h3>
+          <p>
+            PulmoScan AI pairs a Flask REST backend with a pre-trained Keras 3 Functional CNN
+            (<code>Input(512, 512, 3)</code> → <code>ResNet50</code> → <code>Flatten</code> → <code>Dense(1024, relu)</code> → <code>Dense(1, sigmoid)</code>)
+            and MongoDB Atlas session-scoped storage.
+          </p>
+          <div class="tech-tags">
+            <span>Python 3.14</span>
+            <span>Flask</span>
+            <span>TensorFlow 2.22 / Keras</span>
+            <span>OpenCV</span>
+            <span>Pillow</span>
+            <span>MongoDB Atlas</span>
+          </div>
+        </div>
+
+        <div class="card about-card">
+          <h3>Privacy &amp; Evaluation Transparency</h3>
+          <p>
+            Uploaded images are stored in a non-static private directory and served only when verified
+            against your signed session cookie. Output probabilities are raw sigmoid scores around a 50%
+            cutoff—no unverified clinical accuracy or sensitivity metrics are claimed without formal multi-site clinical validation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Professional Portfolio Footer -->
+    <footer class="clinical-footer">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <strong>PulmoScan AI</strong>
+          <p>Educational Chest Radiograph Pneumonia Screening Application</p>
+        </div>
+        <div class="footer-links">
+          <a
+            href="https://github.com/MokshithSathish/Pneumonia-Detection---Web-Application"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-link"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+            <span>GitHub Repository</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-credits">
+        <span><strong>Developer:</strong> Mokshith S (Full-Stack Enhancement, Security Hardening &amp; UI Architecture)</span>
+        <span><strong>Contributors:</strong> Original Project Authors (Base ResNet50 Model &amp; Initial Flask Prototype)</span>
+        <span><strong>Demo Radiographs:</strong> Anonymized CC0 Public Domain images via Wikimedia Commons (Mikael Häggström &amp; Jmarchn)</span>
+      </div>
+
+      <p class="footer-disclaimer">
+        <strong>Medical Disclaimer:</strong> PulmoScan AI is strictly for educational, research, and portfolio demonstration purposes. It is not FDA-cleared or clinically validated, and predictions must never be used to diagnose, treat, or rule out medical conditions without evaluation by a licensed physician or radiologist.
+      </p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
