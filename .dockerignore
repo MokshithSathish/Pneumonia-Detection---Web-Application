@@ -1,0 +1,11 @@
+.venv/
+venv/
+.git/
+.env
+.env.*
+__pycache__/
+*.pyc
+private_uploads/
+static/uploads/
+uploads/
+*.log

@@ -45,3 +45,5 @@ private_uploads/*
 Thumbs.db
 
 # lung_detection_1.keras (~294 MB) is tracked via Git LFS in .gitattributes.
+
+private_uploads/
